@@ -70,17 +70,34 @@ function newPassword() {
     try { await api.setPassword(v); api.needsPassword = false; history.replaceState(null, '', location.pathname); await start(); } catch (e) { $('.err').textContent = 'הסיסמה לא נשמרה. נסי סיסמה אחרת.'; } };
 }
 
+/* ---------- הצגה והסתרה של סקשן שלם ---------- */
+const secs = () => items.find((x) => x.kind === 'sections');
+const isOn = (k) => secs()?.live?.[k] !== false;
+const live = (k) => of(k).some((x) => x.status === 'published');
+const toggle = (k) => (KINDS[k].single || !secs() ? '' : `<button class="sw" role="switch" aria-checked="${isOn(k)}" aria-label="הצגת הסקשן ${KINDS[k].name} באתר" data-sw="${k}"><span aria-hidden="true">${isOn(k) ? 'מוצג' : 'מוסתר'}</span><i></i></button>`);
+let swBusy = Promise.resolve();
+function setSection(k, b) {
+  const want = !isOn(k), draw = () => { b.setAttribute('aria-checked', isOn(k)); $('span', b).textContent = isOn(k) ? 'מוצג' : 'מוסתר'; };
+  swBusy = swBusy.then(async () => {
+    const s = secs(), old = s.live, next = { ...old, [k]: want };
+    s.live = next; draw();
+    try { put(await api.save(s.id, { draft: next, live: next }));
+      toast(!want ? `${KINDS[k].name}: הסקשן יוסתר מהאתר תוך כדקה. התוכן נשמר.` : live(k) ? `${KINDS[k].name}: הסקשן יופיע באתר תוך כדקה.` : `${KINDS[k].name}: הסקשן יופיע אחרי שתפרסמי בו תוכן.`);
+    } catch (e) { s.live = old; draw(); fail(e); }
+  });
+}
+
 /* ---------- מסך ראשי ורשימות ---------- */
 function home() {
-  show(`<h1>מה לעדכן באתר?</h1><p class="muted">שינוי עולה לאתר רק אחרי שלוחצים על פרסום.</p><ul class="rows">${ORDER.map((k) => {
+  show(`<h1>מה לעדכן באתר?</h1><p class="muted">שינוי בתוכן עולה לאתר רק אחרי שלוחצים על פרסום. המתג מציג או מסתיר סקשן שלם.</p><ul class="rows">${ORDER.map((k) => {
     const l = of(k), n = l.filter((x) => x.status === 'published').length, ch = l.some((x) => state(x)[0] === 'changed');
-    const sub = KINDS[k].single ? 'טלפון, מייל וקישור לגוגל' : n ? `${n} באתר${l.length - n ? `, ${l.length - n} לא באתר` : ''}` : l.length ? 'עוד לא מופיע באתר' : 'עוד אין תוכן';
-    return `<li><button class="row" data-k="${k}"><span><b>${KINDS[k].name}</b><span class="muted small">${sub}</span></span>${ch ? '<span class="tag changed">יש שינוי שלא עלה</span>' : ''}</button></li>`; }).join('')}</ul>
+    const sub = KINDS[k].single ? 'טלפון, מייל וקישור לגוגל' : n ? `${n} פורסמו${l.length - n ? `, ${l.length - n} לא פורסמו` : ''}` : l.length ? 'עוד לא פורסם' : 'עוד אין תוכן';
+    return `<li><button class="row" data-k="${k}"><span><b>${KINDS[k].name}</b><span class="muted small">${sub}</span>${ch ? '<span class="tag changed">יש שינוי שלא עלה</span>' : ''}</span></button>${toggle(k)}</li>`; }).join('')}</ul>
     ${items.some((x) => x.status === 'trash') ? '<button class="link" data-trash>פח</button>' : ''}`);
 }
 function list(k) {
   const K = KINDS[k], l = of(k); if (K.single) return l[0] && edit(l[0]);
-  show(`<button class="link back" data-home>חזרה לכל הנושאים</button><h1>${K.name}</h1><p class="muted">${K.intro}</p>
+  show(`<button class="link back" data-home>חזרה לכל הנושאים</button><div class="hd"><h1>${K.name}</h1>${toggle(k)}</div><p class="muted">${K.intro}</p>
   ${l.length ? `<ul class="rows">${l.map((x, i) => { const s = state(x); return `<li><button class="row" data-id="${x.id}"><b>${esc(K.title(x.draft)?.trim() || `${K.one} בלי כותרת`)}</b><span class="tag ${s[0]}">${s[1]}</span></button>
     ${K.fixed || l.length < 2 ? '' : `<span class="move"><button data-mv="-1" data-i="${i}" aria-label="הזזה למעלה"${i ? '' : ' disabled'}>▲</button><button data-mv="1" data-i="${i}" aria-label="הזזה למטה"${i < l.length - 1 ? '' : ' disabled'}>▼</button></span>`}</li>`; }).join('')}</ul>` : '<p class="note">עוד אין כאן תוכן, ולכן הסקשן לא מופיע באתר.</p><br>'}
   ${K.add ? `<button class="btn main" data-add="${k}">${K.add}</button>` : ''}`);
@@ -155,7 +172,7 @@ function preview(x) {
 const leave = async (go) => { try { await flush(); } catch (e) { fail(e); if (!await ask('לצאת בלי לשמור?', 'השינוי האחרון לא נשמר.', 'יציאה')) return; } flush = async () => {}; go(); };
 app.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.k) list(d.k); else if ('home' in d) home(); else if ('trash' in d) trash();
+  if (d.sw) setSection(d.sw, b); else if (d.k) list(d.k); else if ('home' in d) home(); else if ('trash' in d) trash();
   else if ('back' in d) leave(() => (d.back ? list(d.back) : home()));
   else if (d.id) edit({ ...items.find((x) => x.id === d.id) });
   else if (d.add) edit({ kind: d.add, status: 'draft', draft: {}, live: null });

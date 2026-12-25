@@ -1,5 +1,5 @@
 -- אזור הניהול של אתר עו"ד ישראלה היילו
-create type public.item_kind as enum ('story','faq','situation','service','contact');
+create type public.item_kind as enum ('story','faq','situation','service','contact','sections');
 create type public.item_status as enum ('draft','published','hidden','trash');
 
 create table public.admins (user_id uuid primary key references auth.users(id) on delete cascade, name text not null default '');
@@ -66,7 +66,8 @@ select kind::public.item_kind, 'published', sort, d, d from (values
   ('service',2,'{"title":"משרד הרישוי","text":"שיטת הניקוד, פסילות והשבת רישיון נהיגה."}'),
   ('service',3,'{"title":"המכון הרפואי לבטיחות בדרכים (מרב״ד)","text":"ייצוג בהליכי המכון ובוועדות הערר."}'),
   ('service',4,'{"title":"עתירות מנהליות","text":"נגד החלטות משרד התחבורה וועדות הערר של משרד הבריאות."}'),
-  ('contact',1,'{"phone":"052-4051558","email":"Israela@hailu-lawoffice.com","google":""}')
+  ('contact',1,'{"phone":"052-4051558","email":"Israela@hailu-lawoffice.com","google":""}'),
+  ('sections',1,'{"story":true,"faq":true,"situation":true,"service":true}')
 ) v(kind,sort,d);
 insert into public.items (kind, sort, draft) values
   ('situation',1,'{"title":"קיבלתי זימון למרב״ד"}'),('situation',2,'{"title":"צברתי נקודות"}'),

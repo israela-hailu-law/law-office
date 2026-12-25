@@ -39,8 +39,10 @@ const swap = (html, name, inner) => {
 export function applyContent(html, items) {
   const of = (k) => items.filter((x) => x.kind === k && x.live).sort((a, b) => a.sort - b.sort).map((x) => x.live);
   const c = of('contact')[0] || {};
-  if (of('service').length) html = swap(html, 'services', services(of('service')) + '\n        ');
-  html = swap(html, 'sections', situations(of('situation')) + stories(of('story'), c.google) + faqs(of('faq')));
+  const on = of('sections')[0] || {}, show = (k) => (on[k] === false ? [] : of(k)); // מתגי הצגה/הסתרה של סקשנים
+  if (on.service === false) { html = swap(html, 'services-section', ''); html = swap(html, 'services-link', ''); }
+  else if (of('service').length) html = swap(html, 'services', services(of('service')) + '\n        ');
+  html = swap(html, 'sections', situations(show('situation')) + stories(show('story'), c.google) + faqs(show('faq')));
   const digits = String(c.phone ?? '').replace(/\D/g, '');
   if (/^0\d{8,9}$/.test(digits)) html = html.replaceAll('972524051558', '972' + digits.slice(1)).replaceAll('052-4051558', esc(c.phone.trim()));
   if (/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(c.email?.trim() ?? '')) html = html.replaceAll('Israela@hailu-lawoffice.com', c.email.trim());

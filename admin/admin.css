@@ -39,3 +39,8 @@ dialog.pv{max-width:1000px;width:calc(100% - 24px);height:86vh;padding:0;overflo
 @media(max-width:480px){.row{padding-block:16px}.bar .btn{padding-inline:18px}h1{font-size:1.5rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 main:focus-visible{outline:none}
+main .hd{display:flex;justify-content:space-between;align-items:center;gap:16px}main .hd h1{margin:0}
+.row .tag{display:inline-block;margin-block-start:6px;line-height:1.5}
+.sw{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:48px;min-width:112px;background:none;border:0;padding:4px;font-size:.9375rem;font-weight:500;color:var(--brown)}
+.sw i{flex:none;width:52px;height:30px;border-radius:99px;background:#9A8D82;padding:3px;transition:background-color .15s}.sw i::after{content:"";display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked=true]{color:var(--navy)}.sw[aria-checked=true] i{background:var(--navy)}.sw[aria-checked=true] i::after{transform:translateX(-22px)}
