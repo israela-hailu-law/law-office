@@ -81,9 +81,15 @@
     });
   });
 
+  let statusTimer;
   function setStatus(state, message) {
+    clearTimeout(statusTimer);
     statusEl.dataset.state = state;
     statusEl.textContent = message;
+    // הודעת הצלחה קופצת מעל הטופס ונעלמת אחרי 5 שניות. הודעת שגיאה נשארת.
+    if (state === "success") {
+      statusTimer = setTimeout(() => setStatus("", ""), 5000);
+    }
   }
 
   function setLoading(isLoading) {

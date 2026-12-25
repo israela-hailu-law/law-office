@@ -54,6 +54,10 @@ summary:focus-visible{outline:3px solid var(--color-navy);outline-offset:3px;bor
 
 /* הודעות הטופס: ניגודיות ברורה על הרקע הבהיר */
 .form-status[data-state=success],.form-status[data-state=error]{padding:14px 22px;border-radius:14px;font-size:1.0625rem;text-align:center;color:var(--color-cream)}
-.form-status[data-state=success]{background:var(--color-navy)}
+.contact-form{position:relative}
+.form-status[data-state=success]{position:absolute;z-index:2;top:50%;left:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 40px));margin:0;padding:30px 24px;background:#6A5B50;border-radius:var(--radius-card);font-size:1.35rem;font-weight:700;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:status-pop .25s var(--ease-standard)}
+@keyframes status-pop{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}}
+@media (max-width:760px){.form-status[data-state=success]{top:auto;bottom:130px;transform:translateX(-50%);animation-name:status-pop-m}}
+@keyframes status-pop-m{from{opacity:0;transform:translateX(-50%) scale(.94)}}
 .form-status[data-state=error]{background:#8F2D1C}
 .form-error{color:#8F2D1C}.form-field [aria-invalid=true]{border-color:#8F2D1C}
