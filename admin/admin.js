@@ -1,5 +1,5 @@
-import { CMS_URL, CMS_KEY } from '/js/cms-config.js?v=20261225d';
-import { esc, services, situations, stories, faqs, safeHttps } from '/js/cms-render.js?v=20261225d';
+import { CMS_URL, CMS_KEY } from '/js/cms-config.js?v=20261225e';
+import { BGS, bgOf, esc, services, situations, stories, faqs, safeHttps } from '/js/cms-render.js?v=20261225e';
 
 const PHONE = /^0\d{8,9}$/, MAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const KINDS = {
@@ -76,6 +76,16 @@ const isOn = (k) => secs()?.live?.[k] !== false;
 const live = (k) => of(k).some((x) => x.status === 'published');
 const toggle = (k) => (KINDS[k].single || !secs() ? '' : `<button class="sw" role="switch" aria-checked="${isOn(k)}" aria-label="הצגת הסקשן ${KINDS[k].name} באתר" data-sw="${k}"><span aria-hidden="true">${isOn(k) ? 'מוצג' : 'מוסתר'}</span><i></i></button>`);
 let swBusy = Promise.resolve();
+const saveSecs = async (next) => { const s = secs(), old = s.live; s.live = next; try { put(await api.save(s.id, { draft: next, live: next })); } catch (e) { s.live = old; throw e; } };
+const picker = (k) => (KINDS[k].single || !secs() ? '' : `<fieldset class="bgs"><legend>רקע הסקשן</legend>${Object.entries(BGS).map(([v, n]) => `<label><input type="radio" name="bg" value="${v}"${bgOf(secs().live, k) === v ? ' checked' : ''}><i class="c-${v}"></i>${n}</label>`).join('')}<button class="link" data-look="${k}">איך זה נראה</button></fieldset>`);
+app.addEventListener('change', (ev) => {
+  if (ev.target.name !== 'bg') return;
+  const k = app.dataset.kind, v = ev.target.value;
+  swBusy = swBusy.then(async () => {
+    try { const l = secs().live || {}; await saveSecs({ ...l, bg: { ...l.bg, [k]: v } }); toast(`הרקע של ${KINDS[k].name} יתחלף באתר תוך כדקה.`); }
+    catch (e) { fail(e); const r = $(`.bgs [value=${bgOf(secs().live, k)}]`); if (r) r.checked = true; }
+  });
+});
 function setSection(k, b) {
   const want = !isOn(k), draw = () => { b.setAttribute('aria-checked', isOn(k)); $('span', b).textContent = isOn(k) ? 'מוצג' : 'מוסתר'; };
   swBusy = swBusy.then(async () => {
@@ -97,7 +107,7 @@ function home() {
 }
 function list(k) {
   const K = KINDS[k], l = of(k); if (K.single) return l[0] && edit(l[0]);
-  show(`<button class="link back" data-home>חזרה לכל הנושאים</button><div class="hd"><h1>${K.name}</h1>${toggle(k)}</div><p class="muted">${K.intro}</p>
+  show(`<button class="link back" data-home>חזרה לכל הנושאים</button><div class="hd"><h1>${K.name}</h1>${toggle(k)}</div><p class="muted">${K.intro}</p>${picker(k)}
   ${l.length ? `<ul class="rows">${l.map((x, i) => { const s = state(x); return `<li><button class="row" data-id="${x.id}"><b>${esc(K.title(x.draft)?.trim() || `${K.one} בלי כותרת`)}</b><span class="tag ${s[0]}">${s[1]}</span></button>
     ${K.fixed || l.length < 2 ? '' : `<span class="move"><button data-mv="-1" data-i="${i}" aria-label="הזזה למעלה"${i ? '' : ' disabled'}>▲</button><button data-mv="1" data-i="${i}" aria-label="הזזה למטה"${i < l.length - 1 ? '' : ' disabled'}>▼</button></span>`}</li>`; }).join('')}</ul>` : '<p class="note">עוד אין כאן תוכן, ולכן הסקשן לא מופיע באתר.</p><br>'}
   ${K.add ? `<button class="btn main" data-add="${k}">${K.add}</button>` : ''}`);
@@ -155,13 +165,26 @@ function edit(x) {
   };
   paint();
 }
+const wrapServices = (l, bg) => `<section class="services bg-${bg}"><div class="container"><ul class="services__grid core">${services(l)}</ul></div></section>`;
+function sectionHtml(k, l) {
+  const bg = bgOf(secs()?.live, k), c = of('contact')[0]?.live || {};
+  return k === 'story' ? stories(l, c.google, bg) : k === 'faq' ? faqs(l, bg) : k === 'situation' ? situations(l, bg) : wrapServices(l, bg);
+}
+function look(k) {
+  const l = of(k).map((o) => (o.status === 'published' ? o.live : null)).filter(Boolean);
+  if (l.length) return showHtml(sectionHtml(k, l));
+  const any = of(k).map((o) => strip(o.draft)); any.length ? showHtml(sectionHtml(k, any)) : toast('עוד אין תוכן להציג. מוסיפים פריט אחד ואז רואים איך זה נראה.');
+}
 function preview(x) {
   const mix = (k) => { const l = of(k).map((o) => (o.id === x.id ? strip(x.draft) : o.live && o.status === 'published' ? o.live : null)).filter(Boolean); return x.kind === k && !x.id ? [...l, strip(x.draft)] : l; };
-  const c = x.kind === 'contact' ? x.draft : of('contact')[0]?.live || {};
-  let html = x.kind === 'story' ? stories([strip(x.draft)], c.google) : x.kind === 'faq' ? faqs(mix('faq')) : x.kind === 'situation' ? situations([strip(x.draft)]) : x.kind === 'service' ? `<section class="services"><div class="container"><ul class="services__grid core">${services(mix('service'))}</ul></div></section>`
-    : `<div class="container" style="padding-block:60px"><p>טלפון: <bdi>${esc(c.phone)}</bdi></p><p>מייל: <bdi>${esc(c.email)}</bdi></p>${c.google ? '<p>כפתור הביקורות בגוגל יופיע בסקשן סיפורי ההצלחה.</p>' : ''}</div>`;
+  const c = x.draft;
+  let html = x.kind === 'contact' ? `<div class="container" style="padding-block:60px"><p>טלפון: <bdi>${esc(c.phone)}</bdi></p><p>מייל: <bdi>${esc(c.email)}</bdi></p>${c.google ? '<p>כפתור הביקורות בגוגל יופיע בסקשן סיפורי ההצלחה.</p>' : ''}</div>`
+    : sectionHtml(x.kind, x.kind === 'story' || x.kind === 'situation' ? [strip(x.draft)] : mix(x.kind));
   if (x.kind === 'faq') html = html.replace(/<details open>/, '<details>').replaceAll('<details>', '<details open>');
-  const css = window.__CSS__ ? `<style>${window.__CSS__}</style>` : ['reset', 'variables', 'styles', 'sections'].map((n) => `<link rel="stylesheet" href="/css/${n}.css?v=20261225d">`).join('');
+  showHtml(html);
+}
+function showHtml(html) {
+  const css = window.__CSS__ ? `<style>${window.__CSS__}</style>` : ['reset', 'variables', 'styles', 'sections'].map((n) => `<link rel="stylesheet" href="/css/${n}.css?v=20261225e">`).join('');
   const d = document.createElement('dialog'); d.className = 'pv'; d.setAttribute('aria-label', 'תצוגה מקדימה');
   d.innerHTML = '<div class="hd"><h2>כך זה ייראה באתר</h2><button class="link">סגירה</button></div><iframe title="תצוגה מקדימה" sandbox="allow-same-origin"></iframe>';
   d.querySelector('iframe').srcdoc = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">${css}<style>a{pointer-events:none}</style></head><body>${html}</body></html>`;
@@ -172,7 +195,7 @@ function preview(x) {
 const leave = async (go) => { try { await flush(); } catch (e) { fail(e); if (!await ask('לצאת בלי לשמור?', 'השינוי האחרון לא נשמר.', 'יציאה')) return; } flush = async () => {}; go(); };
 app.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.sw) setSection(d.sw, b); else if (d.k) list(d.k); else if ('home' in d) home(); else if ('trash' in d) trash();
+  if (d.look) swBusy.then(() => look(d.look)); else if (d.sw) setSection(d.sw, b); else if (d.k) list(d.k); else if ('home' in d) home(); else if ('trash' in d) trash();
   else if ('back' in d) leave(() => (d.back ? list(d.back) : home()));
   else if (d.id) edit({ ...items.find((x) => x.id === d.id) });
   else if (d.add) edit({ kind: d.add, status: 'draft', draft: {}, live: null });
