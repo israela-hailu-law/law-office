@@ -65,8 +65,8 @@ function login() {
     try { await api.reset(m); toast('אם המייל רשום אצלנו, נשלח אליו קישור לבחירת סיסמה חדשה.'); } catch (e) { fail(e); } };
 }
 function newPassword() {
-  show(`<h1>בחירת סיסמה</h1><p class="muted">לפחות 10 תווים. כדאי לשמור אותה בטלפון או בדפדפן.</p><form id="f" novalidate><div><label for="p">סיסמה חדשה</label><input id="p" type="password" dir="ltr" autocomplete="new-password"></div><p class="err" role="alert"></p><button class="btn main">שמירה וכניסה</button></form>`);
-  $('#f').onsubmit = async (ev) => { ev.preventDefault(); const v = $('#p').value; if (v.length < 10) { $('.err').textContent = 'הסיסמה קצרה מדי. צריך לפחות 10 תווים.'; return; }
+  show(`<h1>בחירת סיסמה</h1><p class="muted">לפחות 8 תווים. כדאי לשמור אותה בטלפון או בדפדפן.</p><form id="f" novalidate><div><label for="p">סיסמה חדשה</label><input id="p" type="password" dir="ltr" autocomplete="new-password"></div><p class="err" role="alert"></p><button class="btn main">שמירה וכניסה</button></form>`);
+  $('#f').onsubmit = async (ev) => { ev.preventDefault(); const v = $('#p').value; if (v.length < 8) { $('.err').textContent = 'הסיסמה קצרה מדי. צריך לפחות 8 תווים.'; return; }
     try { await api.setPassword(v); api.needsPassword = false; history.replaceState(null, '', location.pathname); await start(); } catch (e) { $('.err').textContent = 'הסיסמה לא נשמרה. נסי סיסמה אחרת.'; } };
 }
 
