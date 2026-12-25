@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head> 
 <script>
-  if (location.hostname.endsWith('.pages.dev')) {
+  if (/^[^.]+\.pages\.dev$/.test(location.hostname)) {
     location.replace('https://hailu-lawoffice.com' + location.pathname);
   }
 </script>
@@ -11,7 +11,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ישראלה היילו | עורכת דין לדיני תעבורה</title>
-  <meta name="description" content="ליווי משפטי אישי וממוקד בדיני תעבורה — פסילות רישיון, ועדות ערר, מרכ״ד ועתירות מנהליות. עו״ד ישראלה היילו.">
+  <meta name="description" content="ליווי משפטי אישי וממוקד בדיני תעבורה — פסילות רישיון, ועדות ערר, מרב״ד ועתירות מנהליות. עו״ד ישראלה היילו.">
   <link rel="canonical" href="https://hailu-lawoffice.com/">
 
   <!-- Open Graph -->
@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="css/reset.css">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/sections.css">
 </head>
 <body>
 
@@ -74,7 +75,7 @@
   <span class="hero__heading-mobile">על הכביש יש כללים.<br>מול המערכת<br>צריך לדעת את הדרך.</span>
 </h1>
             <p class="hero__subheading">
-              ליווי משפטי אישי וממוקד בדיני תעבורה מניקוד ופסילות<br class="desktop-break"> ועד ערעור על החלטות ועדות ועתירות מנהליות.
+              ליווי משפטי אישי מול המרב״ד, בוועדות ערר,<br class="desktop-break"> ובהליכי ניקוד ופסילה מול משרד הרישוי.
             </p>
           </div>
           <div class="hero__actions">
@@ -93,29 +94,17 @@
           <h2 id="services-heading">כשהרישיון עומד על הפרק,<br class="services__break"> חשוב לפעול נכון.</h2>
         </div>
 
-        <ul class="services__grid">
-          <li class="service-card">
-            <h3>דיני תעבורה</h3>
-            <p>ייצוג בעבירות תנועה והליכים הנלווים להן.</p>
-          </li>
-          <li class="service-card">
-            <h3>משרד הרישוי </h3>
-            <p>שיטת הניקוד, פסילות והשבת רישיון נהיגה.</p>
-          </li>
-          <li class="service-card">
-            <h3>המכון הרפואי לבטיחות בדרכים (מרב”ד)</h3>
-            <p>יצוג בהליכי המכון ובוועדות הערר.</p>
-          </li>
-          <li class="service-card">
-            <h3>עתירות מנהליות </h3>
-            <p>נגד החלטות משרד התחבורה וועדות הערר של משרד הבריאות.</p>
-          </li>
-        </ul>
-        <p class="sr-only">
-          תוכן ארבעת הכרטיסים לעיל הוא placeholder זהה זמנית וימולא בנפרד על ידי בעלת האתר.
-        </p>
+        <ul class="services__grid core"><!--cms:services-->
+          <li><h3>דיני תעבורה</h3><p>ייצוג בעבירות תנועה והליכים הנלווים להן.</p></li>
+          <li><h3>משרד הרישוי</h3><p>שיטת הניקוד, פסילות והשבת רישיון נהיגה.</p></li>
+          <li><h3>המכון הרפואי לבטיחות בדרכים (מרב״ד)</h3><p>ייצוג בהליכי המכון ובוועדות הערר.</p></li>
+          <li><h3>עתירות מנהליות</h3><p>נגד החלטות משרד התחבורה וועדות הערר של משרד הבריאות.</p></li>
+        <!--/cms:services--></ul>
       </div>
     </section>
+
+    <!-- מה קרה לכם, סיפורי הצלחה ושאלות נפוצות: מגיע מאזור הניהול -->
+    <!--cms:sections--><!--/cms:sections-->
 
     <!-- ============ CTA + CONTACT FORM ============ -->
     <section class="cta" id="contact" aria-labelledby="cta-heading">
@@ -256,5 +245,6 @@
   </footer>
 
   <script src="js/main.js"></script>
+  <script src="js/sections.js"></script>
 </body>
 </html>

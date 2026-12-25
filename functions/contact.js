@@ -23,7 +23,7 @@ export async function onRequestPost(context) {
     }
 
     // ולידציה בסיסית בצד השרת — קו הגנה נוסף מעבר לוולידציה בצד הלקוח
-    if (!name || !phone || !email) {
+    if (!name || !phone) {
       return new Response(
         JSON.stringify({ success: false, message: "חסרים שדות חובה." }),
         { status: 400, headers: { "Content-Type": "application/json" } }
@@ -42,7 +42,7 @@ export async function onRequestPost(context) {
         from_name: name,
         name,
         phone,
-        email,
+        ...(email ? { email } : {}), // המייל אינו חובה בטופס
         message: message || "(לא צוינה הודעה)"
       })
     });
