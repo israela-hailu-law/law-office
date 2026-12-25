@@ -1,8 +1,8 @@
 /* תחומי טיפול (כרטיסים כחולים), מה קרה לכם, סיפורי הצלחה, שאלות נפוצות */
-.services__grid.core{grid-template-columns:repeat(4,1fr);gap:18px}
-.core li{background:var(--color-navy);color:var(--color-cream);border-radius:20px 20px 20px 40px;padding:32px 26px;min-height:250px}
-.core h3{font-size:1.5rem;line-height:1.25;margin-block-end:16px;text-wrap:balance}
-.core p{color:rgba(237,235,232,.85);font-size:1.0625rem;line-height:1.7;text-wrap:pretty}
+/* תחומי טיפול: המבנה המקורי (2 על 2), בכחול */
+.core li{background:var(--color-navy);border-radius:var(--radius-card);padding:28px 30px;box-shadow:0 8px 24px rgba(var(--color-brown-rgb),.08)}
+.core h3{color:var(--color-cream);margin-block-end:10px}
+.core p{color:rgba(237,235,232,.85);font-size:var(--fs-body)}
 
 .pick{background:#E1DDD7;padding-block:88px}
 .pick h2,.faq h2{color:var(--color-brown)}
@@ -43,9 +43,8 @@
 summary:focus-visible{outline:3px solid var(--color-navy);outline-offset:3px;border-radius:4px}
 .cms + .cta{padding-block-start:72px}.cms + .cta .cta__text{border-top:0;padding-top:0}
 
-@media (max-width:1024px){.services__grid.core{grid-template-columns:repeat(2,1fr)}.core li{min-height:200px}.faq .container{grid-template-columns:1fr;gap:28px}.story{gap:26px 36px}.story__to{padding-inline-start:36px}}
+@media (max-width:1024px){.faq .container{grid-template-columns:1fr;gap:28px}.story{gap:26px 36px}.story__to{padding-inline-start:36px}}
 @media (max-width:860px){.pick__g{display:flex;flex-direction:column}.ans{padding:28px 24px;margin-block-end:8px}.ans dl div{grid-template-columns:1fr}}
-@media (max-width:760px){.services__grid.core{grid-template-columns:1fr;gap:14px}.core li{min-height:0;padding:28px 26px}
-.pick,.stories,.faq{padding-block:60px}.faq{padding-block-end:24px}.pick__sub{margin-block-end:28px}.stories h2{margin-block-end:28px}
+@media (max-width:760px){.pick,.stories,.faq{padding-block:60px}.faq{padding-block-end:24px}.pick__sub{margin-block-end:28px}.stories h2{margin-block-end:28px}
 .story{grid-template-columns:1fr;gap:20px;padding-block:30px}.story__to{border-inline-start:0;padding-inline-start:0}
 .stories__f{flex-direction:column;align-items:flex-start}}
