@@ -51,3 +51,9 @@ summary:focus-visible{outline:3px solid var(--color-navy);outline-offset:3px;bor
 
 /* טלפונים ברוחב עד 390: הכותרת הראשית לא נכנסת מתחת לפס העליון */
 @media (max-width:390px) and (orientation:portrait){.hero{min-height:760px}.hero__content{height:760px;padding-block-start:88px}}
+
+/* הודעות הטופס: ניגודיות ברורה על הרקע הבהיר */
+.form-status[data-state=success],.form-status[data-state=error]{padding:14px 22px;border-radius:14px;font-size:1.0625rem;text-align:center;color:var(--color-cream)}
+.form-status[data-state=success]{background:var(--color-navy)}
+.form-status[data-state=error]{background:#8F2D1C}
+.form-error{color:#8F2D1C}.form-field [aria-invalid=true]{border-color:#8F2D1C}

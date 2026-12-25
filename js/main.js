@@ -133,7 +133,7 @@
         f.el.removeAttribute("aria-invalid");
         f.errorEl.textContent = "";
       });
-      setStatus("success", "הפנייה נשלחה בהצלחה. ניצור איתך קשר בהקדם.");
+      setStatus("success", "ההודעה נשלחה");
      } catch (err) {
       setStatus(
         "error",
