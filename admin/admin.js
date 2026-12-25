@@ -1,5 +1,5 @@
-import { CMS_URL, CMS_KEY } from '/js/cms-config.js';
-import { esc, services, situations, stories, faqs, safeHttps } from '/js/cms-render.js';
+import { CMS_URL, CMS_KEY } from '/js/cms-config.js?v=20261225b';
+import { esc, services, situations, stories, faqs, safeHttps } from '/js/cms-render.js?v=20261225b';
 
 const PHONE = /^0\d{8,9}$/, MAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const KINDS = {
@@ -161,7 +161,7 @@ function preview(x) {
   let html = x.kind === 'story' ? stories([strip(x.draft)], c.google) : x.kind === 'faq' ? faqs(mix('faq')) : x.kind === 'situation' ? situations([strip(x.draft)]) : x.kind === 'service' ? `<section class="services"><div class="container"><ul class="services__grid core">${services(mix('service'))}</ul></div></section>`
     : `<div class="container" style="padding-block:60px"><p>טלפון: <bdi>${esc(c.phone)}</bdi></p><p>מייל: <bdi>${esc(c.email)}</bdi></p>${c.google ? '<p>כפתור הביקורות בגוגל יופיע בסקשן סיפורי ההצלחה.</p>' : ''}</div>`;
   if (x.kind === 'faq') html = html.replace(/<details open>/, '<details>').replaceAll('<details>', '<details open>');
-  const css = window.__CSS__ ? `<style>${window.__CSS__}</style>` : ['reset', 'variables', 'styles', 'sections'].map((n) => `<link rel="stylesheet" href="/css/${n}.css">`).join('');
+  const css = window.__CSS__ ? `<style>${window.__CSS__}</style>` : ['reset', 'variables', 'styles', 'sections'].map((n) => `<link rel="stylesheet" href="/css/${n}.css?v=20261225b">`).join('');
   const d = document.createElement('dialog'); d.className = 'pv'; d.setAttribute('aria-label', 'תצוגה מקדימה');
   d.innerHTML = '<div class="hd"><h2>כך זה ייראה באתר</h2><button class="link">סגירה</button></div><iframe title="תצוגה מקדימה" sandbox="allow-same-origin"></iframe>';
   d.querySelector('iframe').srcdoc = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">${css}<style>a{pointer-events:none}</style></head><body>${html}</body></html>`;
